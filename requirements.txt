@@ -1,0 +1,17 @@
+# AI Interviewer - Dependencies
+# Core web & utilities
+Flask>=3.0.0
+Werkzeug>=3.0.0
+requests>=2.31.0
+pypdf>=3.17.0
+numpy>=1.24.0
+opencv-python>=4.8.0
+
+# Explainable AI (XAI) & NLP Question Validation
+spacy>=3.7.0
+sentence-transformers>=2.2.2
+scikit-learn>=1.3.0
+
+# Optional Multimodal ML Models (Whisper speech-to-text & MediaPipe)
+openai-whisper>=20231117
+mediapipe>=0.10.9

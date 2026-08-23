@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}AI Interviewer | Intelligent Multimodal Mock Interview Platform{% endblock %}
+
+{% block content %}
+<div class="landing-page">
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="hero-badge">
+            <span class="pulse-dot"></span> Powered by Whisper STT & Computer Vision
+        </div>
+        <h1 class="hero-title">
+            Master Your Next Tech Interview with <span class="gradient-text">Real-Time AI Analysis</span>
+        </h1>
+        <p class="hero-subtitle">
+            Practice real webcam & mic mock interviews with instant multimodal feedback on relevance, fluency, speaking pace, filler words, and eye contact.
+        </p>
+
+        <!-- Mode Cards -->
+        <div class="interview-modes-grid">
+            <!-- Mode 1: Resume Interview -->
+            <div class="mode-card highlight-card">
+                <div class="mode-card-header">
+                    <div class="mode-icon-wrapper icon-purple">
+                        <i class="fa-solid fa-file-invoice"></i>
+                    </div>
+                    <span class="mode-tag">Personalized</span>
+                </div>
+                <h3 class="mode-title">Resume Interview</h3>
+                <p class="mode-desc">
+                    Upload your resume in PDF or TXT format. Our NLP engine extracts your technical stack, experience, and projects to generate tailored behavioral & technical questions.
+                </p>
+                <div class="mode-features">
+                    <span><i class="fa-solid fa-check"></i> Automated Skill Extraction</span>
+                    <span><i class="fa-solid fa-check"></i> Role-Specific Scenarios</span>
+                    <span><i class="fa-solid fa-check"></i> Resume-Aware Questions</span>
+                </div>
+                <a href="{{ url_for('resume') }}" class="btn-mode btn-purple">
+                    <span>Upload Resume & Start</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+
+            <!-- Mode 2: Topic Practice -->
+            <div class="mode-card highlight-card">
+                <div class="mode-card-header">
+                    <div class="mode-icon-wrapper icon-blue">
+                        <i class="fa-solid fa-code"></i>
+                    </div>
+                    <span class="mode-tag">Targeted</span>
+                </div>
+                <h3 class="mode-title">Topic Practice</h3>
+                <p class="mode-desc">
+                    Sharpen your fundamentals in specific tech domains like Python, SQL, JavaScript, React, Machine Learning, or enter any custom technology topic.
+                </p>
+                <div class="mode-features">
+                    <span><i class="fa-solid fa-check"></i> Curated Question Banks</span>
+                    <span><i class="fa-solid fa-check"></i> Endless Question Mode</span>
+                    <span><i class="fa-solid fa-check"></i> Dynamic Ollama Support</span>
+                </div>
+                <a href="{{ url_for('topic') }}" class="btn-mode btn-blue">
+                    <span>Choose Topic & Start</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Multimodal Analytics Highlight Grid -->
+    <section class="analytics-feature-section">
+        <div class="section-header text-center">
+            <h2 class="section-title">Multimodal Interview Intelligence</h2>
+            <p class="section-subtitle">Comprehensive AI assessment analyzing audio, speech, and video in real time</p>
+        </div>
+
+        <div class="features-grid">
+            <div class="feature-box">
+                <div class="feature-icon"><i class="fa-solid fa-microphone-lines"></i></div>
+                <h4>Whisper Speech-to-Text</h4>
+                <p>Accurate speech transcription capturing your full spoken response with acoustic timing.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon"><i class="fa-solid fa-gauge-high"></i></div>
+                <h4>Speaking Pace (WPM)</h4>
+                <p>Monitors cadence and words-per-minute speed against the ideal 120-160 WPM interview standard.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon"><i class="fa-solid fa-comment-slash"></i></div>
+                <h4>Filler Word Detection</h4>
+                <p>Counts and categorizes verbal crutches like <em>"um"</em>, <em>"uh"</em>, <em>"like"</em>, and <em>"you know"</em>.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon"><i class="fa-solid fa-eye"></i></div>
+                <h4>Gaze & Eye Contact</h4>
+                <p>Computer Vision tracking with OpenCV and MediaPipe evaluates camera eye contact and posture.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon"><i class="fa-solid fa-bullseye"></i></div>
+                <h4>Semantic Relevance</h4>
+                <p>Sentence Transformers assess whether your answer directly addresses core architectural concepts.</p>
+            </div>
+
+            <div class="feature-box">
+                <div class="feature-icon"><i class="fa-solid fa-square-poll-vertical"></i></div>
+                <h4>Actionable Dashboard</h4>
+                <p>Get overall and category scores (0-100), key strengths, and tailored improvement recommendations.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Workflow Steps -->
+    <section class="steps-section">
+        <div class="section-header text-center">
+            <h2 class="section-title">How It Works</h2>
+            <p class="section-subtitle">Three easy steps to interview readiness</p>
+        </div>
+
+        <div class="steps-container">
+            <div class="step-card">
+                <div class="step-number">01</div>
+                <div class="step-content">
+                    <h4>Configure Interview</h4>
+                    <p>Upload your resume for custom skill-matched questions, or pick a tech topic.</p>
+                </div>
+            </div>
+
+            <div class="step-divider"><i class="fa-solid fa-chevron-right"></i></div>
+
+            <div class="step-card">
+                <div class="step-number">02</div>
+                <div class="step-content">
+                    <h4>Record Your Answers</h4>
+                    <p>Answer questions one by one using your webcam and mic with the 2-minute timer.</p>
+                </div>
+            </div>
+
+            <div class="step-divider"><i class="fa-solid fa-chevron-right"></i></div>
+
+            <div class="step-card">
+                <div class="step-number">03</div>
+                <div class="step-content">
+                    <h4>Get Deep Analytics</h4>
+                    <p>Receive comprehensive scores, filler word statistics, and tailored coaching tips.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}

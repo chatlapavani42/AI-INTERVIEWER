@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}AI Interviewer | Intelligent Multimodal Mock Interview Platform{% endblock %}</title>
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Main Style -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Navigation Bar -->
+        <header class="main-header">
+            <div class="nav-container">
+                <a href="{{ url_for('index') }}" class="brand-logo">
+                    <div class="logo-icon">
+                        <i class="fa-solid fa-brain-circuit"></i>
+                    </div>
+                    <div class="logo-text">
+                        <span class="logo-title">AI Interviewer</span>
+                        <span class="logo-badge">Multimodal</span>
+                    </div>
+                </a>
+
+                <nav class="nav-menu">
+                    <a href="{{ url_for('index') }}" class="nav-link {% if request.path == '/' %}active{% endif %}">
+                        <i class="fa-solid fa-house"></i> Home
+                    </a>
+                    <a href="{{ url_for('resume') }}" class="nav-link {% if request.path == '/resume' %}active{% endif %}">
+                        <i class="fa-solid fa-file-invoice"></i> Resume Interview
+                    </a>
+                    <a href="{{ url_for('topic') }}" class="nav-link {% if request.path == '/topic' %}active{% endif %}">
+                        <i class="fa-solid fa-code"></i> Topic Practice
+                    </a>
+                    <a href="{{ url_for('history') }}" class="nav-link {% if request.path == '/history' %}active{% endif %}">
+                        <i class="fa-solid fa-chart-line"></i> History
+                    </a>
+                </nav>
+
+                <div class="nav-actions">
+                    <a href="{{ url_for('topic') }}" class="btn-primary-sm">
+                        <i class="fa-solid fa-play"></i> Quick Start
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="content-container">
+            {% block content %}{% endblock %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="main-footer">
+            <div class="footer-container">
+                <div class="footer-brand">
+                    <span class="footer-title"><i class="fa-solid fa-brain-circuit"></i> AI Interviewer</span>
+                    <p class="footer-desc">Next-generation mock interview platform powered by Whisper STT, Computer Vision eye tracking, and semantic evaluation.</p>
+                </div>
+                <div class="footer-tech-stack">
+                    <span class="tech-pill"><i class="fa-brands fa-python"></i> Python Flask</span>
+                    <span class="tech-pill"><i class="fa-solid fa-microphone-lines"></i> OpenAI Whisper</span>
+                    <span class="tech-pill"><i class="fa-solid fa-eye"></i> OpenCV & MediaPipe</span>
+                    <span class="tech-pill"><i class="fa-solid fa-diagram-project"></i> Sentence Transformers</span>
+                    <span class="tech-pill"><i class="fa-solid fa-database"></i> SQLite</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

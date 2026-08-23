@@ -1,0 +1,262 @@
+{% extends "base.html" %}
+
+{% block title %}Resume Interview | AI Interviewer{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <a href="{{ url_for('index') }}" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+        <h1 class="page-title">Resume-Driven <span class="gradient-text">Mock Interview</span></h1>
+        <p class="page-subtitle">Upload your resume (PDF or TXT) or choose a sample profile. Our AI will extract your skills, experience, and domain expertise to generate customized interview questions.</p>
+    </div>
+
+    <div class="resume-flow-grid">
+        <!-- Left: Upload & Sample Selection -->
+        <div class="flow-card">
+            <h3 class="card-heading"><i class="fa-solid fa-cloud-arrow-up"></i> 1. Upload or Select Resume</h3>
+
+            <!-- Sample Resumes Bar -->
+            <div class="sample-resumes-box">
+                <span class="sample-label"><i class="fa-solid fa-bolt"></i> Quick Test Resumes:</span>
+                <div class="sample-buttons">
+                    <button type="button" class="btn-sample" data-file="resume_python_dev.txt">
+                        <i class="fa-brands fa-python"></i> Python Backend
+                    </button>
+                    <button type="button" class="btn-sample" data-file="resume_frontend_dev.txt">
+                        <i class="fa-brands fa-react"></i> Frontend React
+                    </button>
+                    <button type="button" class="btn-sample" data-file="resume_data_engineer.txt">
+                        <i class="fa-solid fa-database"></i> Data Engineer
+                    </button>
+                </div>
+            </div>
+
+            <!-- Upload Zone -->
+            <form id="resume-upload-form" class="upload-form">
+                <div class="drop-zone" id="drop-zone">
+                    <input type="file" id="resume-file-input" name="resume_file" accept=".pdf,.txt" class="file-input">
+                    <div class="drop-zone-content">
+                        <div class="drop-icon">
+                            <i class="fa-solid fa-file-pdf"></i>
+                        </div>
+                        <h4>Drag & drop your resume here</h4>
+                        <p class="drop-sub">Supports PDF or TXT format (max 10MB)</p>
+                        <button type="button" class="btn-browse" onclick="document.getElementById('resume-file-input').click()">
+                            Browse Files
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <div id="upload-status" class="status-msg hidden"></div>
+        </div>
+
+        <!-- Right: Extraction Results Preview -->
+        <div class="flow-card" id="extraction-card">
+            <h3 class="card-heading"><i class="fa-solid fa-wand-magic-sparkles"></i> 2. Extracted Candidate Profile</h3>
+
+            <div id="extraction-placeholder" class="extraction-empty">
+                <i class="fa-solid fa-file-lines"></i>
+                <p>Upload a resume or select a sample above to view extracted skills and profile summary.</p>
+            </div>
+
+            <div id="extraction-results" class="extraction-content hidden">
+                <div class="candidate-header-block">
+                    <div class="candidate-avatar">
+                        <i class="fa-solid fa-user-tie"></i>
+                    </div>
+                    <div class="candidate-info">
+                        <h3 id="profile-name" class="profile-name">Candidate Name</h3>
+                        <span id="profile-domain" class="badge-domain">Software Engineering</span>
+                        <div class="contact-chips">
+                            <span id="profile-exp"><i class="fa-solid fa-briefcase"></i> <span id="exp-val">3+</span> Years Exp</span>
+                            <span id="profile-email"><i class="fa-solid fa-envelope"></i> <span id="email-val">email@example.com</span></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="profile-section">
+                    <h5 class="section-tag"><i class="fa-solid fa-align-left"></i> AI Profile Summary</h5>
+                    <p id="profile-summary" class="profile-summary-text">Summary of candidate experience and focus.</p>
+                </div>
+
+                <div class="profile-section">
+                    <h5 class="section-tag"><i class="fa-solid fa-layer-group"></i> Detected Skills (<span id="skills-count">0</span>)</h5>
+                    <div id="skills-cloud" class="skills-cloud">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+
+                <div class="start-action-box">
+                    <button id="btn-start-resume-interview" class="btn-primary-lg">
+                        <i class="fa-solid fa-play"></i> Start Resume Interview
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let parsedProfileData = null;
+
+// Handle Sample Resumes
+document.querySelectorAll('.btn-sample').forEach(btn => {
+    btn.addEventListener('click', async () => {
+        const filename = btn.getAttribute('data-file');
+        const statusEl = document.getElementById('upload-status');
+        statusEl.className = 'status-msg info';
+        statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Loading sample profile (${filename})...`;
+        statusEl.classList.remove('hidden');
+
+        try {
+            const res = await fetch(`/sample_resume/${filename}`);
+            const data = await res.json();
+            if (data.content) {
+                // Upload as a virtual file
+                const blob = new Blob([data.content], { type: 'text/plain' });
+                const formData = new FormData();
+                formData.append('resume_file', blob, filename);
+
+                const uploadRes = await fetch('/resume', { method: 'POST', body: formData });
+                const parseResult = await uploadRes.json();
+
+                if (parseResult.status === 'success') {
+                    displayExtractedProfile(parseResult.profile);
+                    statusEl.className = 'status-msg success';
+                    statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Sample resume "${filename}" parsed successfully!`;
+                } else {
+                    throw new Error(parseResult.error || 'Failed to parse');
+                }
+            }
+        } catch (err) {
+            statusEl.className = 'status-msg error';
+            statusEl.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> Error loading sample: ${err.message}`;
+        }
+    });
+});
+
+// Handle File Input Change
+const fileInput = document.getElementById('resume-file-input');
+fileInput.addEventListener('change', () => {
+    if (fileInput.files.length > 0) {
+        uploadResumeFile(fileInput.files[0]);
+    }
+});
+
+// Drag and drop handlers
+const dropZone = document.getElementById('drop-zone');
+['dragenter', 'dragover'].forEach(eventName => {
+    dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.add('drag-active');
+    }, false);
+});
+
+['dragleave', 'drop'].forEach(eventName => {
+    dropZone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        dropZone.classList.remove('drag-active');
+    }, false);
+});
+
+dropZone.addEventListener('drop', (e) => {
+    const files = e.dataTransfer.files;
+    if (files.length > 0) {
+        uploadResumeFile(files[0]);
+    }
+});
+
+async function uploadResumeFile(file) {
+    const statusEl = document.getElementById('upload-status');
+    statusEl.className = 'status-msg info';
+    statusEl.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Parsing resume "${file.name}" with NLP engine...`;
+    statusEl.classList.remove('hidden');
+
+    const formData = new FormData();
+    formData.append('resume_file', file);
+
+    try {
+        const response = await fetch('/resume', { method: 'POST', body: formData });
+        const data = await response.json();
+        if (data.status === 'success') {
+            displayExtractedProfile(data.profile);
+            statusEl.className = 'status-msg success';
+            statusEl.innerHTML = `<i class="fa-solid fa-circle-check"></i> Resume "${file.name}" extracted successfully!`;
+        } else {
+            statusEl.className = 'status-msg error';
+            statusEl.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> ${data.error || 'Failed to parse resume'}`;
+        }
+    } catch (err) {
+        statusEl.className = 'status-msg error';
+        statusEl.innerHTML = `<i class="fa-solid fa-circle-exclamation"></i> Server upload error: ${err.message}`;
+    }
+}
+
+function displayExtractedProfile(profile) {
+    parsedProfileData = profile;
+    document.getElementById('extraction-placeholder').classList.add('hidden');
+    const resultsContainer = document.getElementById('extraction-results');
+    resultsContainer.classList.remove('hidden');
+
+    document.getElementById('profile-name').textContent = profile.name || 'Candidate';
+    document.getElementById('profile-domain').textContent = profile.primary_domain || 'Software Engineering';
+    document.getElementById('exp-val').textContent = profile.experience_years ? `${profile.experience_years}+` : '1+';
+    document.getElementById('email-val').textContent = profile.email || 'N/A';
+    document.getElementById('profile-summary').textContent = profile.summary || '';
+
+    const skillsCloud = document.getElementById('skills-cloud');
+    skillsCloud.innerHTML = '';
+    const skills = profile.skills || [];
+    document.getElementById('skills-count').textContent = skills.length;
+
+    if (skills.length === 0) {
+        skillsCloud.innerHTML = '<span class="skill-pill">General Software Development</span>';
+    } else {
+        skills.forEach(skill => {
+            const pill = document.createElement('span');
+            pill.className = 'skill-pill';
+            pill.innerHTML = `<i class="fa-solid fa-code"></i> ${skill}`;
+            skillsCloud.appendChild(pill);
+        });
+    }
+}
+
+// Start Interview Button
+document.getElementById('btn-start-resume-interview').addEventListener('click', async () => {
+    if (!parsedProfileData) return;
+    const btn = document.getElementById('btn-start-resume-interview');
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Preparing Interview Chamber...`;
+
+    try {
+        const response = await fetch('/start_interview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                session_type: 'resume',
+                topic: parsedProfileData.primary_domain || 'Software Engineering',
+                resume_profile: parsedProfileData
+            })
+        });
+
+        const resData = await response.json();
+        if (resData.status === 'success' && resData.session_id) {
+            window.location.href = `/interview/${resData.session_id}`;
+        } else {
+            alert('Failed to initialize interview: ' + (resData.error || 'Unknown error'));
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-play"></i> Start Resume Interview`;
+        }
+    } catch (err) {
+        alert('Server error: ' + err.message);
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-play"></i> Start Resume Interview`;
+    }
+});
+</script>
+{% endblock %}

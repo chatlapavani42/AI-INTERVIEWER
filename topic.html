@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+
+{% block title %}Topic Practice | AI Interviewer{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header">
+        <a href="{{ url_for('index') }}" class="back-link"><i class="fa-solid fa-arrow-left"></i> Back to Home</a>
+        <h1 class="page-title">Targeted <span class="gradient-text">Topic Practice</span></h1>
+        <p class="page-subtitle">Choose a domain or enter a custom technology. You will receive targeted questions with real-time video, audio, and content relevance scoring.</p>
+    </div>
+
+    <!-- Topics Grid -->
+    <div class="topics-selection-grid">
+        <!-- Python -->
+        <div class="topic-card active" data-topic="Python">
+            <div class="topic-card-header">
+                <div class="topic-icon icon-python">
+                    <i class="fa-brands fa-python"></i>
+                </div>
+                <span class="topic-badge">Popular</span>
+            </div>
+            <h3 class="topic-title">Python Core & Backend</h3>
+            <p class="topic-desc">Memory management, GIL, generators, decorators, async concurrency, and data structures.</p>
+            <div class="topic-tags">
+                <span>OOP</span>
+                <span>Decorators</span>
+                <span>GIL</span>
+                <span>FastAPI/Django</span>
+            </div>
+        </div>
+
+        <!-- SQL -->
+        <div class="topic-card" data-topic="SQL">
+            <div class="topic-card-header">
+                <div class="topic-icon icon-sql">
+                    <i class="fa-solid fa-database"></i>
+                </div>
+                <span class="topic-badge">Essential</span>
+            </div>
+            <h3 class="topic-title">SQL & Database Internals</h3>
+            <p class="topic-desc">Complex joins, window functions, query execution plans, B-Tree indexes, and ACID transactions.</p>
+            <div class="topic-tags">
+                <span>Joins</span>
+                <span>Indexing</span>
+                <span>Window Funcs</span>
+                <span>ACID</span>
+            </div>
+        </div>
+
+        <!-- JavaScript -->
+        <div class="topic-card" data-topic="JavaScript">
+            <div class="topic-card-header">
+                <div class="topic-icon icon-js">
+                    <i class="fa-brands fa-js"></i>
+                </div>
+                <span class="topic-badge">Core Web</span>
+            </div>
+            <h3 class="topic-title">JavaScript & Web Architecture</h3>
+            <p class="topic-desc">Event loop, microtasks, closures, prototypal inheritance, Promises, and ES6+ features.</p>
+            <div class="topic-tags">
+                <span>Event Loop</span>
+                <span>Closures</span>
+                <span>Promises</span>
+                <span>Prototypes</span>
+            </div>
+        </div>
+
+        <!-- React -->
+        <div class="topic-card" data-topic="React">
+            <div class="topic-card-header">
+                <div class="topic-icon icon-react">
+                    <i class="fa-brands fa-react"></i>
+                </div>
+                <span class="topic-badge">Frontend</span>
+            </div>
+            <h3 class="topic-title">React & Modern UI</h3>
+            <p class="topic-desc">Virtual DOM, reconciliation, hook lifecycles, memoization, state management, and performance.</p>
+            <div class="topic-tags">
+                <span>Hooks</span>
+                <span>Virtual DOM</span>
+                <span>State</span>
+                <span>Rendering</span>
+            </div>
+        </div>
+
+        <!-- Machine Learning -->
+        <div class="topic-card" data-topic="Machine Learning">
+            <div class="topic-card-header">
+                <div class="topic-icon icon-ml">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <span class="topic-badge">AI / ML</span>
+            </div>
+            <h3 class="topic-title">Machine Learning & NLP</h3>
+            <p class="topic-desc">Transformer architectures, attention mechanisms, bias-variance tradeoff, and evaluation metrics.</p>
+            <div class="topic-tags">
+                <span>Transformers</span>
+                <span>Overfitting</span>
+                <span>NLP</span>
+                <span>Evaluation</span>
+            </div>
+        </div>
+
+        <!-- Custom Topic Card -->
+        <div class="topic-card custom-topic-card" data-topic="custom">
+            <div class="topic-card-header">
+                <div class="topic-icon icon-custom">
+                    <i class="fa-solid fa-sparkles"></i>
+                </div>
+                <span class="topic-badge">Custom</span>
+            </div>
+            <h3 class="topic-title">Custom Tech Topic</h3>
+            <p class="topic-desc">Type any framework, tool, or engineering concept to generate questions dynamically.</p>
+            <div class="custom-input-wrapper">
+                <input type="text" id="custom-topic-input" placeholder="e.g. Docker, Golang, System Design..." class="custom-input">
+            </div>
+        </div>
+    </div>
+
+    <!-- Start Bar -->
+    <div class="topic-action-bar">
+        <div class="selected-summary">
+            <span>Selected Topic:</span>
+            <strong id="selected-topic-label" class="gradient-text">Python Core & Backend</strong>
+        </div>
+        <button id="btn-start-topic-interview" class="btn-primary-lg">
+            <i class="fa-solid fa-play"></i> Start Practice Session
+        </button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+let selectedTopic = 'Python';
+
+document.querySelectorAll('.topic-card').forEach(card => {
+    card.addEventListener('click', (e) => {
+        // If clicking inside the custom input, don't trigger default select
+        if (e.target.id === 'custom-topic-input') return;
+
+        document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('active'));
+        card.classList.add('active');
+
+        const topicKey = card.getAttribute('data-topic');
+        if (topicKey === 'custom') {
+            const customVal = document.getElementById('custom-topic-input').value.trim();
+            selectedTopic = customVal || 'System Design';
+            document.getElementById('selected-topic-label').textContent = `Custom: ${selectedTopic}`;
+            document.getElementById('custom-topic-input').focus();
+        } else {
+            selectedTopic = topicKey;
+            document.getElementById('selected-topic-label').textContent = card.querySelector('.topic-title').textContent;
+        }
+    });
+});
+
+document.getElementById('custom-topic-input').addEventListener('input', (e) => {
+    const parentCard = e.target.closest('.topic-card');
+    document.querySelectorAll('.topic-card').forEach(c => c.classList.remove('active'));
+    parentCard.classList.add('active');
+    
+    selectedTopic = e.target.value.trim() || 'General Software Engineering';
+    document.getElementById('selected-topic-label').textContent = `Custom: ${selectedTopic}`;
+});
+
+document.getElementById('btn-start-topic-interview').addEventListener('click', async () => {
+    const btn = document.getElementById('btn-start-topic-interview');
+    btn.disabled = true;
+    btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> Initializing Session...`;
+
+    try {
+        const response = await fetch('/start_interview', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                session_type: 'topic',
+                topic: selectedTopic
+            })
+        });
+
+        const data = await response.json();
+        if (data.status === 'success' && data.session_id) {
+            window.location.href = `/interview/${data.session_id}`;
+        } else {
+            alert('Failed to start interview: ' + (data.error || 'Unknown error'));
+            btn.disabled = false;
+            btn.innerHTML = `<i class="fa-solid fa-play"></i> Start Practice Session`;
+        }
+    } catch (err) {
+        alert('Server error: ' + err.message);
+        btn.disabled = false;
+        btn.innerHTML = `<i class="fa-solid fa-play"></i> Start Practice Session`;
+    }
+});
+</script>
+{% endblock %}

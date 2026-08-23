@@ -1,0 +1,115 @@
+{
+  "topics": {
+    "python": [
+      {
+        "id": "py_1",
+        "question": "Can you explain the difference between mutable and immutable types in Python, and how they affect function arguments?",
+        "expected_keywords": ["list", "tuple", "dict", "pass by assignment", "reference", "mutation"],
+        "category": "Core Python",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "py_2",
+        "question": "How does Python's memory management and garbage collection work, specifically regarding reference counting and cyclic references?",
+        "expected_keywords": ["reference counting", "garbage collector", "cyclic references", "gc module", "generation"],
+        "category": "Core Python",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "py_3",
+        "question": "What are Python decorators, and how would you implement a custom decorator to measure function execution time?",
+        "expected_keywords": ["wrapper", "functools.wraps", "callable", "closure", "time.time"],
+        "category": "Advanced Python",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "py_4",
+        "question": "Explain the Global Interpreter Lock (GIL). What are its implications for multithreading vs multiprocessing in Python?",
+        "expected_keywords": ["gil", "cpython", "concurrency", "cpu bound", "io bound", "multiprocessing", "threading"],
+        "category": "Concurrency",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "py_5",
+        "question": "How do generators and the 'yield' keyword differ from standard list comprehensions in terms of memory efficiency?",
+        "expected_keywords": ["yield", "lazy evaluation", "iterator", "memory footprint", "next()"],
+        "category": "Core Python",
+        "difficulty": "Medium"
+      }
+    ],
+    "sql": [
+      {
+        "id": "sql_1",
+        "question": "What is the difference between WHERE and HAVING clauses in SQL, and when must you use HAVING?",
+        "expected_keywords": ["group by", "aggregate functions", "filtering", "pre-aggregation", "post-aggregation"],
+        "category": "Queries",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "sql_2",
+        "question": "Can you explain the differences between INNER JOIN, LEFT JOIN, RIGHT JOIN, and FULL OUTER JOIN with examples?",
+        "expected_keywords": ["null values", "matching rows", "all rows left", "cartesian", "relationship"],
+        "category": "Joins",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "sql_3",
+        "question": "What are database indexes? How do B-Trees work, and what are the trade-offs between read speed and write performance?",
+        "expected_keywords": ["index", "b-tree", "lookup", "write overhead", "insert", "update", "scan"],
+        "category": "Performance",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "sql_4",
+        "question": "What are Window Functions in SQL (like ROW_NUMBER, RANK, DENSE_RANK), and how do they differ from GROUP BY?",
+        "expected_keywords": ["over", "partition by", "order by", "ranking", "running total"],
+        "category": "Advanced SQL",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "sql_5",
+        "question": "Explain ACID properties in relational databases and how transactions guarantee data integrity.",
+        "expected_keywords": ["atomicity", "consistency", "isolation", "durability", "transaction", "rollback"],
+        "category": "Database Internals",
+        "difficulty": "Medium"
+      }
+    ],
+    "javascript": [
+      {
+        "id": "js_1",
+        "question": "Explain the JavaScript Event Loop, Call Stack, Microtask queue (Promises), and Macrotask queue (setTimeout).",
+        "expected_keywords": ["event loop", "call stack", "microtask", "macrotask", "promises", "settimeout", "async"],
+        "category": "Asynchronous JS",
+        "difficulty": "Hard"
+      },
+      {
+        "id": "js_2",
+        "question": "What are Closures in JavaScript, and what are practical use cases for them?",
+        "expected_keywords": ["lexical scope", "outer function", "state preservation", "private variables", "currying"],
+        "category": "Core JS",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "js_3",
+        "question": "What is the difference between `var`, `let`, and `const`, especially regarding hoisting, block scope, and temporal dead zone?",
+        "expected_keywords": ["block scope", "function scope", "hoisting", "temporal dead zone", "reassignment"],
+        "category": "ES6+",
+        "difficulty": "Easy"
+      },
+      {
+        "id": "js_4",
+        "question": "Explain how prototypal inheritance works in JavaScript and how ES6 classes relate to prototypes under the hood.",
+        "expected_keywords": ["prototype chain", "__proto__", "constructor", "syntactic sugar", "object.create"],
+        "category": "OOP in JS",
+        "difficulty": "Medium"
+      },
+      {
+        "id": "js_5",
+        "question": "How do Promises work in JavaScript, and how does async/await make asynchronous code cleaner to read and handle errors?",
+        "expected_keywords": ["pending", "fulfilled", "rejected", "try catch", "async await", "promise.all"],
+        "category": "Asynchronous JS",
+        "difficulty": "Easy"
+      }
+    ]
+  }
+}

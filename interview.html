@@ -1,0 +1,183 @@
+{% extends "base.html" %}
+
+{% block title %}Live Interview Chamber | AI Interviewer{% endblock %}
+
+{% block content %}
+<div class="interview-chamber-container">
+    <!-- Top Status Header -->
+    <div class="chamber-header">
+        <div class="chamber-info">
+            <span class="session-badge"><i class="fa-solid fa-signal"></i> Live Interview</span>
+            <span class="session-target"><i class="fa-solid fa-tag"></i> {{ session.topic_or_candidate }}</span>
+        </div>
+
+        <div class="chamber-progress">
+            <span class="q-counter">Question <strong id="current-q-num">1</strong></span>
+            <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="progress-bar-fill" style="width: 20%;"></div>
+            </div>
+        </div>
+
+        <div class="chamber-timer-box" id="timer-box">
+            <div class="timer-icon"><i class="fa-regular fa-clock"></i></div>
+            <div class="timer-display" id="timer-display">02:00</div>
+            <span class="timer-label">Max 2 min</span>
+        </div>
+    </div>
+
+    <!-- Question Card & XAI Validation Box -->
+    <div class="question-card">
+        <div class="question-meta">
+            <span class="badge-category" id="question-category"><i class="fa-solid fa-folder-tree"></i> Loading...</span>
+            <span class="badge-difficulty" id="question-difficulty"><i class="fa-solid fa-bolt"></i> Medium</span>
+        </div>
+        <h2 class="question-title" id="question-text">
+            <i class="fa-solid fa-quote-left quote-icon"></i>
+            <span id="question-content-span">Preparing your interview question...</span>
+        </h2>
+
+        <!-- Explainable AI (XAI) Question Validation Box -->
+        <div class="xai-validation-box" id="xai-validation-box">
+            <div class="xai-box-header">
+                <div class="xai-badge-title">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Explainable AI (XAI) Validation</span>
+                </div>
+                <div class="xai-metrics-row">
+                    <div class="xai-score-indicator" id="xai-score-indicator">
+                        <span class="score-dot" id="xai-score-dot"></span>
+                        <span class="score-text">Relevance: <strong id="xai-score-val">--%</strong></span>
+                    </div>
+                    <span class="xai-confidence-pill pill-high" id="xai-confidence-pill">
+                        <i class="fa-solid fa-shield-check"></i> <span id="xai-confidence-val">High Confidence</span>
+                    </span>
+                </div>
+            </div>
+
+            <p class="xai-explanation-text" id="xai-explanation-text">
+                Evaluating question alignment against domain competencies...
+            </p>
+
+            <div class="xai-matched-skills-row" id="xai-matched-row">
+                <span class="xai-skills-label"><i class="fa-solid fa-bullseye"></i> Matched Skills/Keywords:</span>
+                <div class="xai-skills-chips" id="xai-skills-chips">
+                    <!-- Populated dynamically by JS -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Workspace: Camera & Audio Visualizer -->
+    <div class="chamber-workspace-grid">
+        <!-- Left: Webcam Viewport -->
+        <div class="viewport-card">
+            <div class="viewport-screen">
+                <video id="webcam-preview" autoplay playsinline muted></video>
+                
+                <!-- Live overlays -->
+                <div class="recording-badge hidden" id="rec-badge">
+                    <span class="rec-dot"></span> REC
+                </div>
+
+                <div class="face-guide-overlay" id="face-guide">
+                    <div class="face-ellipse"></div>
+                    <span class="guide-text"><i class="fa-solid fa-camera"></i> Keep face centered & look at camera</span>
+                </div>
+
+                <div class="camera-placeholder" id="camera-placeholder">
+                    <i class="fa-solid fa-video-slash"></i>
+                    <p>Camera is starting or permissions needed</p>
+                    <button type="button" class="btn-secondary-sm" id="btn-request-cam">
+                        <i class="fa-solid fa-camera"></i> Enable Camera & Mic
+                    </button>
+                </div>
+            </div>
+
+            <!-- Audio Level VU Meter -->
+            <div class="audio-vu-meter-bar">
+                <div class="vu-icon"><i class="fa-solid fa-microphone"></i></div>
+                <div class="vu-track">
+                    <div class="vu-level" id="vu-level" style="width: 0%;"></div>
+                </div>
+                <span class="vu-label" id="vu-label">Mic Ready</span>
+            </div>
+        </div>
+
+        <!-- Right: Response Controls & Real-Time Assist -->
+        <div class="controls-card">
+            <div class="controls-header">
+                <h3 class="controls-title"><i class="fa-solid fa-sliders"></i> Response Controls</h3>
+                <span class="state-indicator" id="state-indicator">Ready to Record</span>
+            </div>
+
+            <div class="action-buttons-group">
+                <!-- Start/Stop Recording -->
+                <button type="button" class="btn-record" id="btn-toggle-record">
+                    <i class="fa-solid fa-circle-dot"></i> <span id="record-btn-text">Start Recording Answer</span>
+                </button>
+
+                <!-- Next Question -->
+                <button type="button" class="btn-next" id="btn-next-question">
+                    <i class="fa-solid fa-forward-step"></i> Next Question
+                </button>
+
+                <!-- End Interview -->
+                <button type="button" class="btn-end" id="btn-end-interview">
+                    <i class="fa-solid fa-flag-checkered"></i> End & Generate Report
+                </button>
+            </div>
+
+            <!-- Live Speech-to-Text / Transcript Fallback -->
+            <div class="transcript-assist-box">
+                <div class="assist-header">
+                    <span><i class="fa-solid fa-file-lines"></i> Spoken Response Notes / Transcript</span>
+                    <span class="assist-tip">Auto-captured via Whisper</span>
+                </div>
+                <textarea id="answer-notes-input" placeholder="Your spoken answer will be automatically transcribed by Whisper when you submit. You may also type or edit notes here..."></textarea>
+            </div>
+
+            <!-- Live Coaching Tips -->
+            <div class="coaching-tips-box">
+                <div class="tip-item">
+                    <i class="fa-solid fa-lightbulb"></i>
+                    <span>Maintain steady eye contact with your camera to boost Engagement score.</span>
+                </div>
+                <div class="tip-item">
+                    <i class="fa-solid fa-gauge"></i>
+                    <span>Aim for a natural pace (120-160 WPM) and pause briefly instead of saying "um".</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Processing Modal Overlay -->
+<div class="modal-overlay hidden" id="processing-modal">
+    <div class="processing-modal-card">
+        <div class="ai-processing-spinner">
+            <div class="spinner-ring"></div>
+            <i class="fa-solid fa-brain brain-pulse"></i>
+        </div>
+        <h3 class="processing-title">Synthesizing Multimodal Analysis</h3>
+        <p class="processing-desc" id="processing-step">
+            Running OpenAI Whisper transcription & speech metrics...
+        </p>
+        <div class="processing-check-list">
+            <div class="step-check done"><i class="fa-solid fa-check"></i> Audio & Video Captured</div>
+            <div class="step-check active" id="step-whisper"><i class="fa-solid fa-spinner fa-spin"></i> Whisper STT & WPM Speed</div>
+            <div class="step-check" id="step-gaze"><i class="fa-regular fa-circle"></i> Computer Vision Eye Contact & Centering</div>
+            <div class="step-check" id="step-semantic"><i class="fa-regular fa-circle"></i> Sentence Transformers Semantic Relevance</div>
+            <div class="step-check" id="step-scores"><i class="fa-regular fa-circle"></i> Synthesizing Comprehensive Dashboard</div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Session Data from Server
+const SESSION_ID = "{{ session_id }}";
+const INITIAL_QUESTIONS = {{ initial_questions | tojson }};
+</script>
+<script src="{{ url_for('static', filename='js/recording.js') }}"></script>
+{% endblock %}

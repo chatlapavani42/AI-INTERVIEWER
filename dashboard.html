@@ -1,0 +1,347 @@
+{% extends "base.html" %}
+
+{% block title %}Interview Report Dashboard | AI Interviewer{% endblock %}
+
+{% block content %}
+<div class="dashboard-container" id="report-printable-area">
+    <!-- Header Banner -->
+    <div class="dashboard-header-card">
+        <div class="header-left">
+            <span class="report-badge"><i class="fa-solid fa-square-poll-vertical"></i> Comprehensive AI Evaluation</span>
+            <h1 class="dashboard-title">{{ session.topic_or_candidate }}</h1>
+            <p class="dashboard-meta">
+                <span><i class="fa-regular fa-calendar"></i> {{ session.created_at }}</span>
+                <span><i class="fa-solid fa-layer-group"></i> {{ answers | length }} Questions Evaluated</span>
+                <span><i class="fa-solid fa-tag"></i> Mode: {{ session.session_type | title }}</span>
+            </p>
+        </div>
+
+        <div class="header-actions no-print">
+            <button onclick="window.print()" class="btn-secondary-sm">
+                <i class="fa-solid fa-file-pdf"></i> Download / Print Report
+            </button>
+            <a href="{{ url_for('topic') }}" class="btn-primary-sm">
+                <i class="fa-solid fa-rotate-right"></i> Practice Again
+            </a>
+        </div>
+    </div>
+
+    <!-- Top Row: Overall Score & 4 Core Metric Gauges -->
+    <div class="scores-summary-grid">
+        <!-- Main Overall Score Card -->
+        <div class="score-card overall-card">
+            <span class="card-label">Overall Interview Score</span>
+            <div class="donut-score-wrapper">
+                <svg class="score-ring" viewBox="0 0 120 120">
+                    <circle class="ring-bg" cx="60" cy="60" r="50" />
+                    <circle class="ring-fill" id="overall-ring-fill" cx="60" cy="60" r="50" 
+                            style="stroke-dasharray: 314; stroke-dashoffset: calc(314 - (314 * {{ session.overall_score }}) / 100);" />
+                </svg>
+                <div class="score-number-box">
+                    <span class="score-huge">{{ session.overall_score }}</span>
+                    <span class="score-max">/ 100</span>
+                </div>
+            </div>
+            <div class="score-tier">
+                {% if session.overall_score >= 85 %}
+                    <span class="tier-pill tier-high"><i class="fa-solid fa-award"></i> Exceptional Mastery</span>
+                {% elif session.overall_score >= 70 %}
+                    <span class="tier-pill tier-good"><i class="fa-solid fa-circle-check"></i> Strong Candidate</span>
+                {% elif session.overall_score >= 50 %}
+                    <span class="tier-pill tier-mid"><i class="fa-solid fa-chart-line"></i> Good Potential</span>
+                {% else %}
+                    <span class="tier-pill tier-low"><i class="fa-solid fa-arrow-trend-up"></i> Needs Practice</span>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 4 Sub-Score Cards -->
+        <div class="category-scores-grid">
+            <!-- Relevance -->
+            <div class="cat-card">
+                <div class="cat-header">
+                    <div class="cat-icon icon-relevance"><i class="fa-solid fa-bullseye"></i></div>
+                    <div>
+                        <h4 class="cat-name">Relevance</h4>
+                        <span class="cat-desc">Concept accuracy & depth</span>
+                    </div>
+                    <span class="cat-val">{{ session.relevance_score }}%</span>
+                </div>
+                <div class="meter-bar"><div class="meter-fill fill-relevance" style="width: {{ session.relevance_score }}%;"></div></div>
+            </div>
+
+            <!-- Fluency -->
+            <div class="cat-card">
+                <div class="cat-header">
+                    <div class="cat-icon icon-fluency"><i class="fa-solid fa-microphone-lines"></i></div>
+                    <div>
+                        <h4 class="cat-name">Fluency</h4>
+                        <span class="cat-desc">Pacing & low filler words</span>
+                    </div>
+                    <span class="cat-val">{{ session.fluency_score }}%</span>
+                </div>
+                <div class="meter-bar"><div class="meter-fill fill-fluency" style="width: {{ session.fluency_score }}%;"></div></div>
+            </div>
+
+            <!-- Communication -->
+            <div class="cat-card">
+                <div class="cat-header">
+                    <div class="cat-icon icon-comm"><i class="fa-solid fa-comments"></i></div>
+                    <div>
+                        <h4 class="cat-name">Communication</h4>
+                        <span class="cat-desc">Vocabulary & clarity</span>
+                    </div>
+                    <span class="cat-val">{{ session.communication_score }}%</span>
+                </div>
+                <div class="meter-bar"><div class="meter-fill fill-comm" style="width: {{ session.communication_score }}%;"></div></div>
+            </div>
+
+            <!-- Engagement -->
+            <div class="cat-card">
+                <div class="cat-header">
+                    <div class="cat-icon icon-eng"><i class="fa-solid fa-eye"></i></div>
+                    <div>
+                        <h4 class="cat-name">Engagement</h4>
+                        <span class="cat-desc">Eye contact & posture</span>
+                    </div>
+                    <span class="cat-val">{{ session.engagement_score }}%</span>
+                </div>
+                <div class="meter-bar"><div class="meter-fill fill-eng" style="width: {{ session.engagement_score }}%;"></div></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Stats Bar -->
+    <div class="quick-stats-row">
+        <div class="stat-pill">
+            <i class="fa-solid fa-gauge-high"></i>
+            <div>
+                <strong>{{ session.avg_wpm }} WPM</strong>
+                <span>Speaking Rate</span>
+            </div>
+        </div>
+        <div class="stat-pill">
+            <i class="fa-solid fa-comment-slash"></i>
+            <div>
+                <strong>{{ session.total_fillers }}</strong>
+                <span>Filler Words Detected</span>
+            </div>
+        </div>
+        <div class="stat-pill">
+            <i class="fa-solid fa-video"></i>
+            <div>
+                <strong>{{ session.avg_eye_contact }}%</strong>
+                <span>Eye Contact Ratio</span>
+            </div>
+        </div>
+        <div class="stat-pill">
+            <i class="fa-regular fa-clock"></i>
+            <div>
+                <strong>{{ session.total_duration }}s</strong>
+                <span>Total Response Time</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Strengths & Areas for Improvement Grid -->
+    <div class="feedback-dual-grid">
+        <!-- Strengths -->
+        <div class="feedback-card strengths-card">
+            <div class="feedback-card-header">
+                <div class="icon-bubble icon-success"><i class="fa-solid fa-circle-check"></i></div>
+                <h3>Key Strengths</h3>
+            </div>
+            <ul class="feedback-list">
+                {% for item in strengths %}
+                <li class="strength-item">
+                    <i class="fa-solid fa-check"></i>
+                    <span>{{ item }}</span>
+                </li>
+                {% else %}
+                <li class="strength-item"><i class="fa-solid fa-check"></i> Good effort completing the interview.</li>
+                {% endfor %}
+            </ul>
+        </div>
+
+        <!-- Improvements -->
+        <div class="feedback-card improvements-card">
+            <div class="feedback-card-header">
+                <div class="icon-bubble icon-warning"><i class="fa-solid fa-lightbulb"></i></div>
+                <h3>Areas for Improvement</h3>
+            </div>
+            <ul class="feedback-list">
+                {% for item in improvements %}
+                <li class="improvement-item">
+                    <i class="fa-solid fa-arrow-trend-up"></i>
+                    <span>{{ item }}</span>
+                </li>
+                {% else %}
+                <li class="improvement-item"><i class="fa-solid fa-arrow-trend-up"></i> Continue practicing complex technical scenarios.</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+
+    <!-- Explainable AI (XAI) Question Validation Report Section -->
+    <div class="xai-report-section">
+        <div class="section-title-box">
+            <div class="xai-section-badge">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Explainable AI (XAI) Architecture
+            </div>
+            <h2 class="section-title">Question Validation Report</h2>
+            <p class="section-subtitle">
+                Transparent verification showing how each question was validated against your resume skills and topic domain.
+            </p>
+        </div>
+
+        <div class="xai-report-cards-grid">
+            {% for a in answers %}
+            <div class="xai-report-card">
+                <div class="xai-report-card-top">
+                    <div class="xai-q-tag">
+                        <span class="badge-num">Q{{ a.index }}</span>
+                        <span class="badge-cat-sm">{{ a.category }}</span>
+                    </div>
+                    <div class="xai-score-group">
+                        <span class="xai-score-pill {% if a.validation_score >= 80 %}score-high{% elif a.validation_score >= 60 %}score-med{% else %}score-low{% endif %}">
+                            <i class="fa-solid fa-check-double"></i> Relevance: {{ a.validation_score }}%
+                        </span>
+                        <span class="xai-conf-badge {% if a.confidence == 'High' %}conf-high{% elif a.confidence == 'Medium' %}conf-med{% else %}conf-low{% endif %}">
+                            {{ a.confidence }} Confidence
+                        </span>
+                    </div>
+                </div>
+
+                <h4 class="xai-question-title">{{ a.question }}</h4>
+
+                <!-- XAI Rationale -->
+                <div class="xai-rationale-box">
+                    <span class="rationale-label"><i class="fa-solid fa-lightbulb"></i> XAI Rationale & Rationale:</span>
+                    <p class="rationale-text">{{ a.validation_explanation }}</p>
+                </div>
+
+                <!-- Matched Skills vs Missing Skills Comparison -->
+                <div class="xai-skills-comparison">
+                    <div class="comparison-col">
+                        <span class="comp-label text-success"><i class="fa-solid fa-circle-check"></i> Matched Target Skills:</span>
+                        <div class="comp-chips">
+                            {% for kw in a.matched_keywords %}
+                                <span class="chip-matched">{{ kw }}</span>
+                            {% else %}
+                                <span class="chip-matched">General Software Engineering</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% if a.missing_keywords %}
+                    <div class="comparison-col">
+                        <span class="comp-label text-dim"><i class="fa-regular fa-circle"></i> Related Domain Concepts:</span>
+                        <div class="comp-chips">
+                            {% for kw in a.missing_keywords %}
+                                <span class="chip-related">{{ kw }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Question-by-Question Detailed Breakdown -->
+    <div class="breakdown-section">
+        <div class="section-title-box">
+            <h2 class="section-title"><i class="fa-solid fa-list-check"></i> Spoken Performance Breakdown</h2>
+            <p class="section-subtitle">Multimodal analysis of your spoken responses, transcription, and delivery</p>
+        </div>
+
+        <div class="questions-accordion">
+            {% for a in answers %}
+            <div class="q-breakdown-card">
+                <div class="q-card-top">
+                    <div class="q-title-row">
+                        <span class="q-badge">Question {{ a.index }}</span>
+                        <span class="badge-cat-sm">{{ a.category }}</span>
+                        <span class="badge-diff-sm">{{ a.difficulty }}</span>
+                    </div>
+                    <div class="q-score-badge">
+                        <span>Score: </span>
+                        <strong>{{ a.overall_score }}/100</strong>
+                    </div>
+                </div>
+
+                <h3 class="q-question-text">{{ a.question }}</h3>
+
+                <!-- Spoken Transcript -->
+                <div class="q-transcript-box">
+                    <span class="box-label"><i class="fa-solid fa-quote-left"></i> Transcribed Answer (Whisper STT):</span>
+                    <p class="transcript-p">{{ a.transcript }}</p>
+                </div>
+
+                <!-- Answer Metrics Row -->
+                <div class="q-metrics-grid">
+                    <div class="q-metric-item">
+                        <span class="m-label">Relevance:</span>
+                        <span class="m-val">{{ a.relevance_score }}%</span>
+                    </div>
+                    <div class="q-metric-item">
+                        <span class="m-label">Pace:</span>
+                        <span class="m-val">{{ a.wpm }} WPM</span>
+                    </div>
+                    <div class="q-metric-item">
+                        <span class="m-label">Filler Words:</span>
+                        <span class="m-val">{{ a.fillers }}</span>
+                    </div>
+                    <div class="q-metric-item">
+                        <span class="m-label">Eye Contact:</span>
+                        <span class="m-val">{{ a.eye_contact }}%</span>
+                    </div>
+                </div>
+
+                <!-- Keywords Coverage -->
+                {% if a.covered_keywords or a.missing_keywords %}
+                <div class="keywords-coverage-box">
+                    <div class="kw-group">
+                        <span class="kw-label text-success"><i class="fa-solid fa-check"></i> Key Concepts Covered:</span>
+                        <div class="kw-chips">
+                            {% for kw in a.covered_keywords %}
+                            <span class="kw-chip kw-hit">{{ kw }}</span>
+                            {% else %}
+                            <span class="kw-none">No exact keywords matched</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% if a.missing_keywords %}
+                    <div class="kw-group">
+                        <span class="kw-label text-muted"><i class="fa-solid fa-circle-question"></i> Recommended Mentions:</span>
+                        <div class="kw-chips">
+                            {% for kw in a.missing_keywords %}
+                            <span class="kw-chip kw-miss">{{ kw }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                <!-- AI Feedback -->
+                {% if a.feedback %}
+                <div class="q-ai-feedback">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span><strong>AI Analysis:</strong> {{ a.feedback }}</span>
+                </div>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <p>No questions answered for this session.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

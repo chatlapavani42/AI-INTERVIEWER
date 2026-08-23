@@ -1,0 +1,95 @@
+{% extends "base.html" %}
+
+{% block title %}Past Interview Sessions | AI Interviewer{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="page-header-row">
+        <div>
+            <h1 class="page-title">Interview <span class="gradient-text">History</span></h1>
+            <p class="page-subtitle">Track your progress over time, review past multimodal reports, and identify growth areas.</p>
+        </div>
+        <div class="history-actions">
+            <a href="{{ url_for('topic') }}" class="btn-primary-sm">
+                <i class="fa-solid fa-plus"></i> New Interview
+            </a>
+        </div>
+    </div>
+
+    <!-- History Table / Cards -->
+    {% if sessions %}
+    <div class="history-table-container">
+        <table class="history-table">
+            <thead>
+                <tr>
+                    <th>Date & Time</th>
+                    <th>Interview Target / Topic</th>
+                    <th>Mode</th>
+                    <th>Questions</th>
+                    <th>Category Breakdown</th>
+                    <th>Overall Score</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in sessions %}
+                <tr>
+                    <td class="col-date">
+                        <i class="fa-regular fa-calendar-check"></i>
+                        <span>{{ s.created_at }}</span>
+                    </td>
+                    <td class="col-topic">
+                        <strong>{{ s.topic_or_candidate }}</strong>
+                    </td>
+                    <td class="col-mode">
+                        {% if s.session_type == 'resume' %}
+                            <span class="mode-chip chip-resume"><i class="fa-solid fa-file-invoice"></i> Resume</span>
+                        {% else %}
+                            <span class="mode-chip chip-topic"><i class="fa-solid fa-code"></i> Topic</span>
+                        {% endif %}
+                    </td>
+                    <td class="col-qcount">
+                        <span class="qcount-badge">{{ s.questions_answered or 0 }} Qs</span>
+                    </td>
+                    <td class="col-breakdown">
+                        <div class="mini-metrics">
+                            <span title="Relevance Score"><i class="fa-solid fa-bullseye"></i> {{ s.relevance_score }}%</span>
+                            <span title="Fluency Score"><i class="fa-solid fa-microphone"></i> {{ s.fluency_score }}%</span>
+                            <span title="Eye Contact"><i class="fa-solid fa-eye"></i> {{ s.avg_eye_contact }}%</span>
+                        </div>
+                    </td>
+                    <td class="col-score">
+                        {% if s.overall_score >= 80 %}
+                            <span class="score-badge badge-green">{{ s.overall_score }}/100</span>
+                        {% elif s.overall_score >= 60 %}
+                            <span class="score-badge badge-blue">{{ s.overall_score }}/100</span>
+                        {% elif s.overall_score >= 40 %}
+                            <span class="score-badge badge-yellow">{{ s.overall_score }}/100</span>
+                        {% else %}
+                            <span class="score-badge badge-red">{{ s.overall_score }}/100</span>
+                        {% endif %}
+                    </td>
+                    <td class="col-action">
+                        <a href="{{ url_for('dashboard', session_id=s.id) }}" class="btn-view-report">
+                            <span>View Report</span>
+                            <i class="fa-solid fa-arrow-right"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="empty-history-card">
+        <div class="empty-icon"><i class="fa-solid fa-clipboard-question"></i></div>
+        <h3>No Interview Sessions Yet</h3>
+        <p>You haven't conducted any mock interviews yet. Start your first session now to receive AI-powered feedback!</p>
+        <div class="empty-actions">
+            <a href="{{ url_for('resume') }}" class="btn-secondary-sm"><i class="fa-solid fa-file-invoice"></i> Resume Interview</a>
+            <a href="{{ url_for('topic') }}" class="btn-primary-sm"><i class="fa-solid fa-code"></i> Topic Practice</a>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}
